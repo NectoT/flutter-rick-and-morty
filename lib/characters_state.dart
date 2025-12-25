@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:test_assignment/main.dart';
 import 'package:test_assignment/models.dart';
 import 'package:test_assignment/storage.dart' as storage;
 
@@ -41,12 +45,20 @@ class CharactersState with ChangeNotifier {
 
   void add(Iterable<Character> characters) {
     for (var character in characters) {
-      assert(
-        !_characters.containsKey(character.id), 
-        "Tried to change an already stored character while adding new ones"
-      );
       _characters[character.id] = character;
     }
     notifyListeners();
+  }
+}
+
+/// Exposes a method to get the next page of characters from remote API, where after each call a new page is fetched.
+class CharacterPagination {
+  String _next = '$baseUrl/character';
+
+  Future<Iterable<Character>> getNextPage() async {
+    var response = await http.get(Uri.parse(_next));
+    var json = jsonDecode(response.body);
+    _next = json['info']['next'];
+    return (json['results'] as List<dynamic>).map((character) => Character.fromJSON(character));
   }
 }

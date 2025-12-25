@@ -69,24 +69,11 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() {
     super.initState();
-    var resultPromise = http.get(Uri.parse('$baseUrl/character'));
-    
-    resultPromise.then((result) {
-      if (result.statusCode != 200) {
-        throw HttpException("Could not fetch character data");
-      }
-
-      var json = (jsonDecode(result.body) as Map<String, dynamic>);
-
-      setState(() {  
-        var characters = (json['results'] as List<dynamic>)
-          .map((character) => Character.fromJSON(character));
-        charactersState.add(characters);
-      });
-    });
+    charactersPagination.getNextPage().then((characters) => charactersState.add(characters));
   }
 
   var charactersState = CharactersState();
+  var charactersPagination = CharacterPagination();
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +88,7 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
         body: TabBarView(
           children: [
-            Home(characters: charactersState),
+            Home(characters: charactersState, pagination: charactersPagination,),
             FavouritesScreen(characters: charactersState),
           ]
         ),
