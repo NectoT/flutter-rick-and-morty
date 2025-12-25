@@ -3,10 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:test_assignment/characters_state.dart';
 import 'package:test_assignment/home.dart';
 import 'package:test_assignment/models.dart';
+import 'package:test_assignment/storage.dart' as storage;
 
-void main() {
+void main() async {
+  await storage.init();
   runApp(const MyApp());
 }
 
@@ -74,14 +77,15 @@ class _MyHomePageState extends State<MyHomePage> {
       var json = (jsonDecode(result.body) as Map<String, dynamic>);
 
       setState(() {  
-        characters = (json['results'] as List<dynamic>)
-          .map((character) => Character(name: character['name'], image: character['image'], status: Status.fromString(character['status'])))
-          .toList();
+        var charactersIter = (json['results'] as List<dynamic>)
+          .map((character) => Character.fromJSON(character));
+        var characters = Map<int, Character>.fromIterable(charactersIter, key: (element) => element.id);
+        charactersState.add(characters);
       });
     });
   }
 
-  List<Character> characters = [];
+  var charactersState = CharactersState();
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +100,7 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
         body: TabBarView(
           children: [
-            Home(characters: characters),
+            Home(characters: charactersState),
             Text("Not Implemented yet :(")
           ]
         ),

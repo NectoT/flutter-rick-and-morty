@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:test_assignment/characters_state.dart';
 import 'package:test_assignment/models.dart';
 
 const cardMaxWidth = 300.0;
@@ -21,9 +22,10 @@ Widget buildStatusWidget(Status status) {
 }
 
 class CharacterCard extends StatelessWidget {
-  const CharacterCard({super.key, required this.character});
+  const CharacterCard({super.key, required this.character, required this.state});
 
   final Character character;
+  final CharactersState state;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,11 @@ class CharacterCard extends StatelessWidget {
             Row(children: [
               Text(character.name, style: TextStyle(fontWeight: FontWeight.bold),),
               Spacer(),
-              IconButton(onPressed: () {}, icon: Icon(Icons.star))
+              IconButton(
+                onPressed: () => state.setFavourite(character.id, !character.favourite), 
+                icon: Icon(Icons.star, color: character.favourite ? Colors.amber : Theme.of(context).disabledColor,),
+                isSelected: character.favourite,
+              )
             ]),
             Image.network(character.image),
             buildStatusWidget(character.status)
