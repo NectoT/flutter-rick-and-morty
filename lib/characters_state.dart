@@ -25,6 +25,12 @@ class CharactersState with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Does `CharacterState` store a character with provided id. 
+  /// *This does not imply that there is no character with such id, just that it isn't stored in the local app state*
+  bool has(int characterId) {
+    return _characters.containsKey(characterId);
+  }
+
   Character? get(int characterId) {
     return _characters[characterId];
   }
@@ -33,8 +39,14 @@ class CharactersState with ChangeNotifier {
     return _characters.values.toList();
   }
 
-  void add(Map<int, Character> characters) {
-    _characters.addEntries(characters.entries);
+  void add(Iterable<Character> characters) {
+    for (var character in characters) {
+      assert(
+        !_characters.containsKey(character.id), 
+        "Tried to change an already stored character while adding new ones"
+      );
+      _characters[character.id] = character;
+    }
     notifyListeners();
   }
 }

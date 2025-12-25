@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:test_assignment/characters_state.dart';
+import 'package:test_assignment/favourites_screen.dart';
 import 'package:test_assignment/home.dart';
 import 'package:test_assignment/models.dart';
 import 'package:test_assignment/storage.dart' as storage;
+
+const baseUrl = 'https://rickandmortyapi.com/api';
 
 void main() async {
   await storage.init();
@@ -66,7 +69,6 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() {
     super.initState();
-    const baseUrl = 'https://rickandmortyapi.com/api';
     var resultPromise = http.get(Uri.parse('$baseUrl/character'));
     
     resultPromise.then((result) {
@@ -77,9 +79,8 @@ class _MyHomePageState extends State<MyHomePage> {
       var json = (jsonDecode(result.body) as Map<String, dynamic>);
 
       setState(() {  
-        var charactersIter = (json['results'] as List<dynamic>)
+        var characters = (json['results'] as List<dynamic>)
           .map((character) => Character.fromJSON(character));
-        var characters = Map<int, Character>.fromIterable(charactersIter, key: (element) => element.id);
         charactersState.add(characters);
       });
     });
@@ -101,7 +102,7 @@ class _MyHomePageState extends State<MyHomePage> {
         body: TabBarView(
           children: [
             Home(characters: charactersState),
-            Text("Not Implemented yet :(")
+            FavouritesScreen(characters: charactersState),
           ]
         ),
       )
