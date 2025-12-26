@@ -34,21 +34,29 @@ class _HomeState extends State<Home> {
         }
         return false;
       },
-      child: SingleChildScrollView(
-        child: ListenableBuilder(
-          listenable: widget.characters,
-          builder: (BuildContext context, Widget? child) {
-            return Wrap(
-              alignment: WrapAlignment.spaceAround,
-              direction: Axis.horizontal,
-              spacing: 30.0,
-              runSpacing: 30.0,
-              children: widget.characters
-                  .getAll()
-                  .map((character) => CharacterCard(character: character, state: widget.characters),)
-                  .toList(),
-            );
-          },
+      child: RefreshIndicator(
+        onRefresh: () async {
+          widget.pagination.reset();
+          var characters = await widget.pagination.getNextPage();
+          widget.characters.clear();
+          widget.characters.add(characters);
+        },
+        child: SingleChildScrollView(
+          child: ListenableBuilder(
+            listenable: widget.characters,
+            builder: (BuildContext context, Widget? child) {
+              return Wrap(
+                alignment: WrapAlignment.spaceAround,
+                direction: Axis.horizontal,
+                spacing: 30.0,
+                runSpacing: 30.0,
+                children: widget.characters
+                    .getAll()
+                    .map((character) => CharacterCard(character: character, state: widget.characters),)
+                    .toList(),
+              );
+            },
+          ),
         ),
       ),
     );

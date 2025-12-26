@@ -49,6 +49,11 @@ class CharactersState with ChangeNotifier {
     }
     notifyListeners();
   }
+
+  void clear() {
+    _characters.clear();
+    notifyListeners();
+  }
 }
 
 /// Exposes a method to get the next page of characters from remote API, where after each call a new page is fetched.
@@ -60,5 +65,10 @@ class CharacterPagination {
     var json = jsonDecode(response.body);
     _next = json['info']['next'];
     return (json['results'] as List<dynamic>).map((character) => Character.fromJSON(character));
+  }
+
+  /// Resets to the first page the api provides
+  void reset() {
+    _next = '$baseUrl/character';
   }
 }

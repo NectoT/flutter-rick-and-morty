@@ -46,29 +46,23 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
 
   SortBy sortMethod = SortBy.added;
 
-  @override
-  void initState() {
-    super.initState();
-
-    // THe only time there can be characters not loaded into app state is the first time we load this screen.
+  /// Loads characters that are favourited, but are not yet in app state, from remote API
+  void loadMissingCharacters() async {
     var missingCharactersIds = storage.getFavourites().where((id) => !widget.characters.has(id));
     if (missingCharactersIds.isEmpty) {
       return;
     }
 
-    var responseFuture = http.get(Uri.parse('$baseUrl/character/${missingCharactersIds.join(',')}'));
-    responseFuture.then((response) {
-      // TODO: send several requests since one only gives 20 entries at max
-      if (response.statusCode != 200) {
-        throw HttpException("Could not fetch character data");
-      }
-      var json = jsonDecode(response.body) as List;
-      var characters = json.map((characterJson) => Character.fromJSON(characterJson));
-      widget.characters.add(characters);
-    });
+    // TODO: send several requests since one only gives 20 entries at max
+    var response = await http.get(Uri.parse('$baseUrl/character/[${missingCharactersIds.join(',')}]'));
+    if (response.statusCode != 200) {
+      throw HttpException("Could not fetch character data");
+    }
+
+    var json = jsonDecode(response.body) as List;
+    var characters = json.map((characterJson) => Character.fromJSON(characterJson));
+    widget.characters.add(characters);
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +92,8 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
           child: ListenableBuilder(
             listenable: widget.characters,
             builder: (BuildContext context, Widget? child) {
+              loadMissingCharacters();
+
               var cards = widget.characters
                 .getAll()
                 .where((el) => storage.isFavourite(el.id))
