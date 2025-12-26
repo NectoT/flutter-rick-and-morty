@@ -1,12 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:test_assignment/characters_state.dart';
 import 'package:test_assignment/favourites_screen.dart';
 import 'package:test_assignment/home.dart';
-import 'package:test_assignment/models.dart';
 import 'package:test_assignment/storage.dart' as storage;
 
 const baseUrl = 'https://rickandmortyapi.com/api';
@@ -80,7 +75,7 @@ class _MyHomePageState extends State<MyHomePage> {
     return DefaultTabController(
       length: 2, 
       child: Scaffold(
-        appBar: TabBar(
+        bottomNavigationBar: TabBar(
           tabs: [
             Tab(icon: Icon(Icons.home),),
             Tab(icon: Icon(Icons.star),),
