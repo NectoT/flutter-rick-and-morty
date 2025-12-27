@@ -61,11 +61,6 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  @override
-  void initState() {
-    super.initState();
-    charactersPagination.getNextPage().then((characters) => charactersState.add(characters));
-  }
 
   var charactersState = CharactersState();
   var charactersPagination = CharacterPagination();
