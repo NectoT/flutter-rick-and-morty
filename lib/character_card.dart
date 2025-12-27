@@ -6,7 +6,7 @@ import 'package:test_assignment/models.dart';
 
 const cardMaxWidth = 300.0;
 
-Widget buildStatusWidget(Status status) {
+Widget buildStatusWidget(BuildContext context, Status status) {
   const TextStyle statusTextStyle = TextStyle(
     fontFamily: "SpaceMono",
   );
@@ -15,7 +15,8 @@ Widget buildStatusWidget(Status status) {
   } else if (status == Status.dead) {
     return Text("Dead", style: statusTextStyle.copyWith(color: Colors.red));
   } else if (status == Status.unknown) {
-    return Text("Unknown", style: statusTextStyle.copyWith(color: Color.fromARGB(255, 40, 40, 40)));
+    var color = Theme.of(context).brightness == Brightness.light ? Color.fromARGB(255, 40, 40, 40) : Colors.white;
+    return Text("Unknown", style: statusTextStyle.copyWith(color: color));
   } else {
     throw UnimplementedError("Unimplemented $status");
   }
@@ -48,7 +49,7 @@ class CharacterCard extends StatelessWidget {
             ),
             // SizedBox(height: 300, width: 300, child: ColoredBox(color: Color.fromARGB(255, Random(character.image.hashCode).nextInt(255), 0, 0)),),
             Image.network(character.image),
-            buildStatusWidget(character.status)
+            buildStatusWidget(context, character.status)
           ],
         ),
       ),

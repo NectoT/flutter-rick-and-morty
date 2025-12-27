@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:test_assignment/card_view.dart';
 import 'package:test_assignment/characters_state.dart';
+import 'package:test_assignment/tab_screen.dart';
 
 class Home extends StatefulWidget {
-  const Home({super.key, required this.characters, required this.pagination});
+  const Home({super.key, required this.characters, required this.pagination, this.actions = const []});
 
   final CharactersState characters;
   final CharacterPagination pagination;
+  final List<Widget> actions;
 
   @override
   State<Home> createState() => _HomeState();
@@ -37,28 +39,31 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     charactersIds = widget.characters.getAll().map((el) => el.id).toList();
-    return RefreshIndicator(
-      onRefresh: () async {
-        widget.pagination.reset();
-        var characters = await widget.pagination.getNextPage();
-        widget.characters.clear();
-        widget.characters.add(characters!);
-        charactersIds.clear();
-        charactersIds.addAll(characters.map((el) => el.id));
-      },
-      child: CardView(
-        characters: widget.characters, 
-        characterProvider: (index) {
-          if (charactersIds.length <= index) {
-          if (!_loading && widget.pagination.hasMorePages()) {
-              _loading = true;
-              loadMoreCharacters();
+    return TabScreen(
+      actions: widget.actions,
+      child: RefreshIndicator(
+        onRefresh: () async {
+          widget.pagination.reset();
+          var characters = await widget.pagination.getNextPage();
+          widget.characters.clear();
+          widget.characters.add(characters!);
+          charactersIds.clear();
+          charactersIds.addAll(characters.map((el) => el.id));
+        },
+        child: CardView(
+          characters: widget.characters, 
+          characterProvider: (index) {
+            if (charactersIds.length <= index) {
+            if (!_loading && widget.pagination.hasMorePages()) {
+                _loading = true;
+                loadMoreCharacters();
+              }
+              return null;
             }
-            return null;
+            return widget.characters.get(charactersIds[index])!;
           }
-          return widget.characters.get(charactersIds[index])!;
-        }
-      )
+        )
+      ),
     );
   }
 }

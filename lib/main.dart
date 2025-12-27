@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:test_assignment/characters_state.dart';
 import 'package:test_assignment/favourites_screen.dart';
 import 'package:test_assignment/home.dart';
@@ -12,59 +13,73 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+
+  var themeMode = ValueNotifier(
+    SchedulerBinding.instance.platformDispatcher.platformBrightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light
+  );
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    return ValueListenableBuilder(
+      valueListenable: themeMode,
+      builder: (context, value, child) {
+        return MaterialApp(
+          title: 'Flutter Demo',
+          themeMode: themeMode.value,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          ),
+          darkTheme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: Color.fromARGB(255, 38, 45, 59), brightness: Brightness.dark),
+            brightness: Brightness.dark
+          ),
+          home: MyHomePage(title: 'Flutter Demo Home Page', themeMode: themeMode),
+        );
+      }
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
+  const MyHomePage({super.key, required this.title, required this.themeMode});
 
   final String title;
+  final ValueNotifier<ThemeMode> themeMode;
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
+
+  void test() {
+    
+  }
 }
 
 class _MyHomePageState extends State<MyHomePage> {
 
   var charactersState = CharactersState();
   var charactersPagination = CharacterPagination();
+
+  Widget _getThemeAction() {
+    return IconButton(
+      onPressed: () {
+        if (widget.themeMode.value == ThemeMode.dark) {
+          widget.themeMode.value = ThemeMode.light;
+        } else {
+          widget.themeMode.value = ThemeMode.dark;
+        }
+      }, 
+      icon: Icon(widget.themeMode.value == ThemeMode.light ? Icons.light_mode : Icons.dark_mode)
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,8 +94,8 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
         body: TabBarView(
           children: [
-            Home(characters: charactersState, pagination: charactersPagination,),
-            FavouritesScreen(charactersState: charactersState),
+            Home(characters: charactersState, pagination: charactersPagination, actions: [_getThemeAction()],),
+            FavouritesScreen(charactersState: charactersState, actions: [_getThemeAction()],),
           ]
         ),
       )

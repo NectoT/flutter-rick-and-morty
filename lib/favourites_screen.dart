@@ -9,6 +9,7 @@ import 'package:test_assignment/main.dart';
 import 'package:test_assignment/models.dart';
 import 'package:test_assignment/storage.dart' as storage;
 import 'package:test_assignment/storage.dart';
+import 'package:test_assignment/tab_screen.dart';
 
 int compareByName(Character a, Character b) {
   return a.name.compareTo(b.name);
@@ -35,9 +36,10 @@ enum SortBy {
 
 class FavouritesScreen extends StatefulWidget {
 
-  const FavouritesScreen({super.key, required this.charactersState});
+  const FavouritesScreen({super.key, required this.charactersState, this.actions = const []});
 
   final CharactersState charactersState;
+  final List<Widget> actions;
 
   @override
   State<FavouritesScreen> createState() => _FavouritesScreenState();
@@ -48,6 +50,23 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
   SortBy sortMethod = SortBy.added;
 
   List<int> sortedFavouritesIds = [];
+
+  Widget _getSortButton() {
+    return PopupMenuButton(
+      icon: Icon(Icons.sort),
+      tooltip: 'Sort By',
+      itemBuilder: (context) {
+        return [
+          PopupMenuItem(value: SortBy.added, child: Text('Time added')),
+          PopupMenuItem(value: SortBy.name, child: Text('Name')),
+          PopupMenuItem(value: SortBy.status, child: Text('Status'))
+        ];
+      },
+      onSelected: (value) => setState(() {
+        sortMethod = value;
+      }),
+    );
+  }
 
   /// Loads characters that are favourited, but are not yet in app state, from remote API
   void loadMissingCharacters() async {
@@ -71,41 +90,18 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
     var characters = widget.charactersState.getAll().where((el) => el.favourite).toList();
     characters.sort(sortMethod.comparator);
     sortedFavouritesIds = characters.map((el) => el.id).toList();
-    return Column(
-      children: [
-        AppBar(
-          elevation: 5.0,
-          actionsPadding: EdgeInsets.only(right: 10.0),
-          actions: [
-            PopupMenuButton(
-              icon: Icon(Icons.sort),
-              tooltip: 'Sort By',
-              itemBuilder: (context) {
-                return [
-                  PopupMenuItem(value: SortBy.added, child: Text('Time added')),
-                  PopupMenuItem(value: SortBy.name, child: Text('Name')),
-                  PopupMenuItem(value: SortBy.status, child: Text('Status'))
-                ];
-              },
-              onSelected: (value) => setState(() {
-                sortMethod = value;
-              }),
-            )
-          ],
-        ),
-        Expanded(
-          child: CardView(
-            itemCount: getFavourites().length,
-            characters: widget.charactersState, 
-            characterProvider: (index) {
-              if (sortedFavouritesIds.length <= index) {
-                return null;
-              }
-              return widget.charactersState.get(sortedFavouritesIds[index])!;
-            }
-          )
-        )
-      ],
+    return TabScreen(
+      actions: widget.actions + [_getSortButton()],
+      child: CardView(
+        itemCount: getFavourites().length,
+        characters: widget.charactersState, 
+        characterProvider: (index) {
+          if (sortedFavouritesIds.length <= index) {
+            return null;
+          }
+          return widget.charactersState.get(sortedFavouritesIds[index])!;
+        }
+      )
     );
   }
 }
