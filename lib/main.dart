@@ -7,6 +7,7 @@ import 'package:test_assignment/storage.dart' as storage;
 const baseUrl = 'https://rickandmortyapi.com/api';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await storage.init();
   runApp(const MyApp());
 }
