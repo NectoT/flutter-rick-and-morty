@@ -56,7 +56,6 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
       return;
     }
 
-    // TODO: send several requests since one only gives 20 entries at max
     var response = await http.get(Uri.parse('$baseUrl/character/[${missingCharactersIds.join(',')}]'));
     if (response.statusCode != 200) {
       throw HttpException("Could not fetch character data");
