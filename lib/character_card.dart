@@ -35,15 +35,18 @@ class CharacterCard extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: min(MediaQuery.of(context).size.width * 0.4, cardMaxWidth)),
         child: Column(
           children: [
-            Row(children: [
-              Text(character.name, style: TextStyle(fontWeight: FontWeight.bold),),
-              Spacer(),
-              IconButton(
-                onPressed: () => state.setFavourite(character.id, !character.favourite), 
-                icon: Icon(Icons.star, color: character.favourite ? Colors.amber : Theme.of(context).disabledColor,),
-                isSelected: character.favourite,
-              )
-            ]),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(child: Text(character.name, style: TextStyle(fontWeight: FontWeight.bold))),
+                // Spacer(),
+                IconButton(
+                  onPressed: () => state.setFavourite(character.id, !character.favourite), 
+                  icon: Icon(Icons.star, color: character.favourite ? Colors.amber : Theme.of(context).disabledColor,),
+                  isSelected: character.favourite,
+                )]
+            ),
+            // SizedBox(height: 300, width: 300, child: ColoredBox(color: Color.fromARGB(255, Random(character.image.hashCode).nextInt(255), 0, 0)),),
             Image.network(character.image),
             buildStatusWidget(character.status)
           ],

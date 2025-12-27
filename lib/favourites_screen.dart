@@ -3,21 +3,22 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:test_assignment/character_card.dart';
+import 'package:test_assignment/card_view.dart';
 import 'package:test_assignment/characters_state.dart';
 import 'package:test_assignment/main.dart';
 import 'package:test_assignment/models.dart';
 import 'package:test_assignment/storage.dart' as storage;
+import 'package:test_assignment/storage.dart';
 
-int compareByName(CharacterCard a, CharacterCard b) {
-  return a.character.name.compareTo(b.character.name);
+int compareByName(Character a, Character b) {
+  return a.name.compareTo(b.name);
 }
 
-int compareByStatus(CharacterCard a, CharacterCard b) {
-  return a.character.status.index - b.character.status.index;
+int compareByStatus(Character a, Character b) {
+  return a.status.index - b.status.index;
 }
 
-int compareByTimeAdded(CharacterCard a, CharacterCard b) {
+int compareByTimeAdded(Character a, Character b) {
   // This is just the order favourite ids are stored in shared preferences. It's not obvious, but oh well
   return 0;
 }
@@ -29,14 +30,14 @@ enum SortBy {
 
   const SortBy({required this.comparator});
 
-  final Comparator<CharacterCard> comparator; 
+  final Comparator<Character> comparator; 
 }
 
 class FavouritesScreen extends StatefulWidget {
 
-  const FavouritesScreen({super.key, required this.characters});
+  const FavouritesScreen({super.key, required this.charactersState});
 
-  final CharactersState characters;
+  final CharactersState charactersState;
 
   @override
   State<FavouritesScreen> createState() => _FavouritesScreenState();
@@ -46,9 +47,11 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
 
   SortBy sortMethod = SortBy.added;
 
+  List<int> sortedFavouritesIds = [];
+
   /// Loads characters that are favourited, but are not yet in app state, from remote API
   void loadMissingCharacters() async {
-    var missingCharactersIds = storage.getFavourites().where((id) => !widget.characters.has(id));
+    var missingCharactersIds = storage.getFavourites().where((id) => !widget.charactersState.has(id));
     if (missingCharactersIds.isEmpty) {
       return;
     }
@@ -61,11 +64,14 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
 
     var json = jsonDecode(response.body) as List;
     var characters = json.map((characterJson) => Character.fromJSON(characterJson));
-    widget.characters.add(characters);
+    widget.charactersState.add(characters);
   }
 
   @override
   Widget build(BuildContext context) {
+    var characters = widget.charactersState.getAll().where((el) => el.favourite).toList();
+    characters.sort(sortMethod.comparator);
+    sortedFavouritesIds = characters.map((el) => el.id).toList();
     return Column(
       children: [
         AppBar(
@@ -88,29 +94,18 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
             )
           ],
         ),
-        SingleChildScrollView(
-          child: ListenableBuilder(
-            listenable: widget.characters,
-            builder: (BuildContext context, Widget? child) {
-              loadMissingCharacters();
-
-              var cards = widget.characters
-                .getAll()
-                .where((el) => storage.isFavourite(el.id))
-                .map((character) => CharacterCard(character: character, state: widget.characters),)
-                .toList();
-              cards.sort(sortMethod.comparator);
-              
-              return Wrap(
-                alignment: WrapAlignment.spaceAround,
-                direction: Axis.horizontal,
-                spacing: 30.0,
-                runSpacing: 30.0,
-                children: cards,
-              );
-            },
-          ),
-        ),
+        Expanded(
+          child: CardView(
+            itemCount: getFavourites().length,
+            characters: widget.charactersState, 
+            characterProvider: (index) {
+              if (sortedFavouritesIds.length <= index) {
+                return null;
+              }
+              return widget.charactersState.get(sortedFavouritesIds[index])!;
+            }
+          )
+        )
       ],
     );
   }

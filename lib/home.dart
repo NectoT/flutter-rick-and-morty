@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:test_assignment/character_card.dart';
+import 'package:test_assignment/card_view.dart';
 import 'package:test_assignment/characters_state.dart';
 
 class Home extends StatefulWidget {
@@ -16,49 +16,49 @@ class _HomeState extends State<Home> {
 
   bool _loading = false;
 
+  /// Maximum height of all cards that are currently in a grid
+  double maxCardHeight = 0.0;
+
+  List<int> charactersIds = [];
+
+  Future<void> loadMoreCharacters() async {
+    assert(_loading);
+    var characters = await widget.pagination.getNextPage();
+    if (characters == null) {
+      throw Exception("No more character to load from remote API");
+    }
+    widget.characters.add(characters); 
+    charactersIds.addAll(characters.map((el) => el.id));
+    setState(() {
+      _loading = false;
+    });
+  }
+  
   @override
   Widget build(BuildContext context) {
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        var shouldLoadMoreEntries = notification.metrics.extentAfter < 600.0;
-        if (!_loading && shouldLoadMoreEntries) {
-          setState(() {
-            _loading = true;
-          });
-          widget.pagination.getNextPage().then((characters) {
-            widget.characters.add(characters);
-            setState(() {
-              _loading = false;
-            });
-          });
-        }
-        return false;
+    charactersIds = widget.characters.getAll().map((el) => el.id).toList();
+    return RefreshIndicator(
+      onRefresh: () async {
+        widget.pagination.reset();
+        var characters = await widget.pagination.getNextPage();
+        widget.characters.clear();
+        widget.characters.add(characters!);
+        charactersIds.clear();
+        charactersIds.addAll(characters.map((el) => el.id));
       },
-      child: RefreshIndicator(
-        onRefresh: () async {
-          widget.pagination.reset();
-          var characters = await widget.pagination.getNextPage();
-          widget.characters.clear();
-          widget.characters.add(characters);
-        },
-        child: SingleChildScrollView(
-          child: ListenableBuilder(
-            listenable: widget.characters,
-            builder: (BuildContext context, Widget? child) {
-              return Wrap(
-                alignment: WrapAlignment.spaceAround,
-                direction: Axis.horizontal,
-                spacing: 30.0,
-                runSpacing: 30.0,
-                children: widget.characters
-                    .getAll()
-                    .map((character) => CharacterCard(character: character, state: widget.characters),)
-                    .toList(),
-              );
-            },
-          ),
-        ),
-      ),
+      child: CardView(
+        characters: widget.characters, 
+        characterProvider: (index) {
+          if (charactersIds.length <= index) {
+          if (!_loading && widget.pagination.hasMorePages()) {
+              _loading = true;
+              loadMoreCharacters();
+            }
+            return null;
+          }
+          return widget.characters.get(charactersIds[index])!;
+        }
+      )
     );
   }
 }

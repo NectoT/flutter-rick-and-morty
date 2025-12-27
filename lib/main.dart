@@ -80,7 +80,7 @@ class _MyHomePageState extends State<MyHomePage> {
         body: TabBarView(
           children: [
             Home(characters: charactersState, pagination: charactersPagination,),
-            FavouritesScreen(characters: charactersState),
+            FavouritesScreen(charactersState: charactersState),
           ]
         ),
       )

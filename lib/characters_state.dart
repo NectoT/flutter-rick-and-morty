@@ -58,10 +58,18 @@ class CharactersState with ChangeNotifier {
 
 /// Exposes a method to get the next page of characters from remote API, where after each call a new page is fetched.
 class CharacterPagination {
-  String _next = '$baseUrl/character';
+  String? _next = '$baseUrl/character';
 
-  Future<Iterable<Character>> getNextPage() async {
-    var response = await http.get(Uri.parse(_next));
+  bool hasMorePages() {
+    return _next != null;
+  }
+
+  Future<Iterable<Character>?> getNextPage() async {
+    if (_next == null) {
+      return null;
+    }
+
+    var response = await http.get(Uri.parse(_next!));
     var json = jsonDecode(response.body);
     _next = json['info']['next'];
     return (json['results'] as List<dynamic>).map((character) => Character.fromJSON(character));
