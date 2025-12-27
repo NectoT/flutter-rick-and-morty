@@ -3,13 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:test_assignment/card_view.dart';
-import 'package:test_assignment/characters_state.dart';
+import 'package:test_assignment/widgets/card_view.dart';
+import 'package:test_assignment/characters.dart';
 import 'package:test_assignment/main.dart';
-import 'package:test_assignment/models.dart';
 import 'package:test_assignment/storage.dart' as storage;
 import 'package:test_assignment/storage.dart';
-import 'package:test_assignment/tab_screen.dart';
+import 'package:test_assignment/widgets/tab_screen.dart';
 
 int compareByName(Character a, Character b) {
   return a.name.compareTo(b.name);

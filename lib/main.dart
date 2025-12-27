@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:test_assignment/characters_state.dart';
-import 'package:test_assignment/favourites_screen.dart';
-import 'package:test_assignment/home.dart';
+import 'package:test_assignment/characters.dart';
+import 'package:test_assignment/widgets/favourites_screen.dart';
+import 'package:test_assignment/widgets/home.dart';
 import 'package:test_assignment/storage.dart' as storage;
 
 const baseUrl = 'https://rickandmortyapi.com/api';

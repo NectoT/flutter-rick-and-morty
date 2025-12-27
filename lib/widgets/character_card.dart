@@ -1,8 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:test_assignment/characters_state.dart';
-import 'package:test_assignment/models.dart';
+import 'package:test_assignment/characters.dart';
 
 const cardMaxWidth = 300.0;
 

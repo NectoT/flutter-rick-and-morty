@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:test_assignment/card_view.dart';
-import 'package:test_assignment/characters_state.dart';
-import 'package:test_assignment/tab_screen.dart';
+import 'package:test_assignment/widgets/card_view.dart';
+import 'package:test_assignment/characters.dart';
+import 'package:test_assignment/widgets/tab_screen.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key, required this.characters, required this.pagination, this.actions = const []});

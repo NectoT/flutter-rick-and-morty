@@ -1,9 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:test_assignment/character_card.dart';
-import 'package:test_assignment/characters_state.dart';
-import 'package:test_assignment/models.dart';
+import 'package:test_assignment/widgets/character_card.dart';
+import 'package:test_assignment/characters.dart';
 
 class CardView extends StatelessWidget {
 
